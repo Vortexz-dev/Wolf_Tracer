@@ -2,14 +2,20 @@
 
 **Hedef:** Bir ipucundan, açılıp kontrol edilebilen dayanaklara ulaşmak. Sonuç sayısı başarı ölçütü değil. Karanlık çalışma ekranı kalacak; tarama dışındaki efekt, başlık ve açıklamalar görevle ilgili değilse kalkacak.
 
-| Sıra | İş | Yayın ölçütü |
+| Aşama | Yeni yetenek | Bitti sayılması için |
 | --- | --- | --- |
-| R05 | Kesin DOI araması, kaynak zinciri, tarih türleri, sorgu kaydı | Tek DOI tek servis; Konak'ta kamera, yükleme, kırpım ve yapı açılışı ayrı; URL birleştirme köken ve tarihleri silmez |
-| R06 | Kamusal yerler: ada ek olarak bölge ve işaret, aday başına kaynaklı konum ve çelişki | Aynı adlı iki farklı kamusal yer birleştirilmez; harita kaynağı ve koordinat türü görünür |
-| Sonraki | Kamusal olay ve yayınlar: gönderim ve arşiv tarihlerini karşılaştır, arşiv yakalamasını ilk yayın sayma | Gerçek vaka yanlış ilk yayın iddiası üretmez; bir arşiv sağlayıcısı çöktüğünde durum görünür |
-| Ardından | Kendi veya izinli dışa açık hesaplar: tam hesap ve doğrulanabilir sahiplik bağlantıları | Sadece verilen hesap veya doğrudan yetkilendirme; aynı kullanıcı adı kimlik hükmü olmaz; kapalı profil yok |
-| Ardından | Sonuçtan geriye doğru sorgu denetimi ve kanıt dışa aktarımı | Hangi ipucunun nereye gönderildiği, atlandığı ve sonucun dayanağı görünür |
-| Son | İsteğe bağlı AI, kaynak farklarını açıklasın; kararı kullanıcı versin | Anahtar sunucuda, ücretli plana geçiş yok; ücretli web araması önkoşul değil; dayanağı olmayan yorum ayrı |
+| R05 · Kanıt | Kesin DOI araması, kaynak zinciri, farklı tarih türleri | Kesin kimlik numarası benzer başlıklarla karışmaz; kopya ayrı teyit sayılmaz |
+| R06 · Katalog | Aynı adlı kamusal yerleri bölge ve ülke alanlarıyla ayırma | Massachusetts, İngiltere ve Kanada adayları ayrı; çelişki ile eksik kanıt ayrılır |
+| R07 · Çevre ipuçları | Türkçe cümleden bilinen kamusal merkez, süre, işletme türü ve ad ipucunu ayır; gerçek harita kayıtlarında çevreyi sorgula | Forum İstanbul örneğinde uydurma ad eşleşmesi yok; Eyfel + “Mars” örneğinde park birinci. Yolculuk süresi diye kuş uçuşu mesafe verilmez |
+| Arşiv kanıtı | Verilen açık bir sayfayı yakalama tarihine göre sorgula; eski, yeni ve yinelenen arşiv kayıtlarını ayır | Aynı sayfanın iki tarihli gerçek örneği; arşiv yakalaması ilk yayın veya çekim tarihi sanılmaz |
+| Sorgu makbuzu | Her ipucunun hangi servise gittiğini, hangisinin yalnızca sıralamada kullanıldığını ve hangi sorgunun başarısız olduğunu indir | Çevre araması ve kaynak araması yeniden incelenebilir; ham not ve erişim bilgisi dışa aktarılmaz |
+| Ad bilinmiyorsa | İşletme adı verilmeden tür, bilinen iki kamusal merkez ve mesafe kesişimiyle aday daralt | Gerçek bir işletme adı gizlenir; iki merkez birden kontrol edilir, boş indeks kesin yokluk sayılmaz |
+| Kendi açık işlerin | Bilinen kendi / izinli profesyonel site ve profillerden eser ve proje kredilerini keşfet; aynı isimli kişileri otomatik bağlama | Sahiplik bağlantısı varsa delili göster; eş isim tek başına kimlik olarak kabul edilmez |
+| Zaman ve kaynak | Kamusal etkinlik programı, kaynak kopyası ve ilk gözlemlenen yayın arasında karşılaştırma | Çelişkili tarihlerin dayanağı ayrı; ortak kök tek kanıt olarak kalır |
+| AI ile ipucu çözümleme | Ücretsiz çalışma imkânı doğrulanırsa, AI dağınık kamusal ipuçlarını düzenlesin ve eksik ayrıntıyı fark etsin | AI sorguları açıkça görünür; uydurulan koordinat, isim, tarih veya kaynak sonuca girmez. Anahtarsız yerel ayrıştırma her zaman çalışır |
+| Kamusal görsel ipucu | Kullanıcının seçtiği herkese açık sahnede tabela ve mimari ayrıntılardan aranabilir ipucu çıkar | EXIF veya özel konum takibi yok; olmayan ayrıntı bilinmiyor olarak kalır |
+
+**Sınır:** Kişi araştırmasında kendi veya açıkça izinli kaynak ve katkı kayıtları incelenir. İsim, şehir ve hayat ayrıntılarını birleştirerek üçüncü kişileri bulma ya da onların dosyasını çıkarma özelliği yok. Kamusal yer taraması özel adres veya insanların güncel konumu için değildir.
 
 ## Sürüm eleştirisi
 
@@ -21,3 +27,5 @@
 Resmî referanslar: [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [Wikimedia Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo), [Common Crawl URL Index](https://index.commoncrawl.org/), [ORCID Public API](https://info.orcid.org/what-is-orcid/services/public-api/).
 
 R06 yer sağlayıcıları: [Open-Meteo konum API’si](https://open-meteo.com/en/docs/geocoding-api) ve [MediaWiki koordinat alanı](https://www.mediawiki.org/wiki/API:Geosearch). Ayrı katalog kimlikleri birleştirilmez; İngilizce ve Türkçe Wikipedia kayıtları ancak aynı Wikidata kimliğini verirse birlikte görünür.
+
+R07 kaynakları: [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API/en), [Photon API](https://github.com/komoot/photon/blob/master/docs/api-v1.md), [OpenStreetMap atfı](https://www.openstreetmap.org/copyright). Photon açık demo indeksi, tüm işletmelerin kaydı değildir; otomatik tamamlama, arka plan sorgusu veya toplu tarama yapılmaz.

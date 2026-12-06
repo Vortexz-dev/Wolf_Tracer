@@ -4,21 +4,21 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#090d13">
  <title>Wolf_Tracer | Signal Desk</title>
- <link rel="icon" href="./wolf.svg?v=r06" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=r06">
- <script type="module" src="./app.mjs?v=r06"></script>
- <script type="module" src="./terminal.mjs?v=r06"></script>
+ <link rel="icon" href="./wolf.svg?v=r07" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=r07">
+ <script type="module" src="./app.mjs?v=r07"></script>
+ <script type="module" src="./terminal.mjs?v=r07"></script>
 </head>
 <body>
 <div class="boot" id="boot"><div class="bootbody">
- <div class="bootmark"><img src="./wolf.svg?v=r06" alt="" width="70" height="70"></div>
+ <div class="bootmark"><img src="./wolf.svg?v=r07" alt="" width="70" height="70"></div>
  <div class="bootname">WOLF<span>_TRACER</span></div><div class="loadline" aria-hidden="true"></div>
  <button type="button" id="skip">Atla</button>
 </div></div>
 <a class="skip-link" href="#desk">Araştırma alanına geç</a>
 <header class="top"><div class="wrap top-inner">
- <a class="brand" href="./"><img src="./wolf.svg?v=r06" alt="" width="42" height="42"><b>Wolf<span>_</span>Tracer</b></a>
+ <a class="brand" href="./"><img src="./wolf.svg?v=r07" alt="" width="42" height="42"><b>Wolf<span>_</span>Tracer</b></a>
 
- <div class="top-actions"><span class="version">R06</span><button type="button" id="engine-toggle" aria-expanded="false" aria-controls="engine-panel" class="muted"><span class="toggle-light" aria-hidden="true"></span>Bağlantılar</button></div>
+ <div class="top-actions"><span class="version">R07</span><button type="button" id="engine-toggle" aria-expanded="false" aria-controls="engine-panel" class="muted"><span class="toggle-light" aria-hidden="true"></span>Bağlantılar</button></div>
 </div></header>
 <main class="wrap shell" id="desk">
 <section id="engine-panel" class="panel" hidden><div class="panelhead"><div><h2>Arama servisleri</h2><p>Buraya yalnızca sunucu adresini ve erişim parolasını gir.</p></div></div>
@@ -37,6 +37,20 @@
 <form id="form" class="panel">
  <div class="panelhead"><div><h2 id="mode-title"></h2><p id="mode-desc"></p></div><div class="tools"><button type="button" class="muted" id="demo">Örnek</button><button type="button" class="muted" id="konak" hidden>Konak vakası</button></div></div>
  <div id="fields"></div>
+ <details id="nearby" hidden open><summary>Çevre ipucundan yer bul</summary>
+  <label for="nearby-input">Bildiğin ipuçları</label><textarea id="nearby-input" rows="2" maxlength="360" placeholder="Örn. Eyfel Kulesi çevresinde 15 dakika yürüyerek, adında Mars geçen bir park"></textarea>
+  <button type="button" class="muted" id="nearby-parse">İpuçlarını ayır</button>
+  <div class="entry nearby-fields">
+   <label>Bilinen kamusal merkez<input id="nearby-anchor" maxlength="100" autocomplete="off"></label>
+   <label>Aranan yer türü<select id="nearby-type"><option value="">Seç</option></select></label>
+   <label>Ad / tabela ipucu (isteğe bağlı)<input id="nearby-hint" maxlength="100" autocomplete="off"></label>
+   <label>Yarıçap (m, kuş uçuşu)<input inputmode="numeric" id="nearby-radius" maxlength="4" placeholder="Örn. 1000"></label>
+  </div>
+  <p class="notice">Ham cümle bu sekmede kalır. Onayladığın merkez Wikidata’ya; arama ipuçları ve alan sınırı Photon’a gider. Bu indeks tüm yerleri kapsamaz; mesafe yolculuk süresi değildir.</p>
+  <div class="nearby-actions"><button type="button" id="nearby-resolve" class="muted">Merkezi bul</button><button type="button" id="nearby-start" class="primary" disabled>Bu çevrede ara</button></div>
+  <p id="nearby-status" class="notice" aria-live="polite"></p><div id="nearby-picks"></div><div id="nearby-output"></div>
+  <p class="notice">Harita verisi: <a href="https://www.openstreetmap.org/copyright" rel="noreferrer noopener" target="_blank">© OpenStreetMap katkıcıları</a>.</p>
+ </details>
  <details><summary>Ek notlar ve kaynaklar</summary>
   <label for="notes">Özel not (gönderilmez)</label><textarea id="notes" rows="3" maxlength="3000" placeholder="Bu sekmede kalır."></textarea>
   <div id="manual"><div class="entry"><label>Başlık<input id="source-title" maxlength="120"></label><label>Herkese açık bağlantı<input id="source-url" maxlength="500" placeholder="https://…"></label><label class="wide">Özgün kaynak (türev ise)<input id="source-origin" maxlength="500" placeholder="https://…"></label><label class="wide">Kanıt notu<input id="source-note" maxlength="500"></label></div><button type="button" class="muted" id="add-source">Kaynağı ekle</button><ul id="source-list"></ul></div>

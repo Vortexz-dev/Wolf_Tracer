@@ -127,3 +127,11 @@ summary+label{margin-top:12px}
 .place-desk>.evidence-row{margin-block:.4rem}
 .place-desk>h3{margin:.1rem 0 .35rem}
 .place-desk summary{overflow-wrap:anywhere}
+#nearby{margin-block:1rem;padding:.75rem;border:1px solid var(--line,#25344a);border-radius:.55rem}
+#nearby[open]>summary{margin-bottom:.65rem}
+.nearby-fields,.nearby-actions{margin-block:.65rem}
+.nearby-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+#nearby-picks>div{margin-block:.5rem}
+#nearby-picks button[aria-pressed=true]{border-color:var(--accent,#53e7cf)}
+#nearby-picks p,#nearby-output .candidate p{margin:.35rem 0;overflow-wrap:anywhere}
+#nearby-output .candidate{margin:.5rem 0}
