@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Wolf_Tracer | Open Source Terminal</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
+<body>
+<div class="boot" id="boot"><div class="bootgrid"></div><div class="bootbody"><small>Wolf_Tracer SYSTEMS / R02</small><h1>Wolf<span>_Tracer</span></h1><p>&gt; BOOTING OPEN SOURCE TERMINAL</p><div class="loadline"></div><button id="skip">Girişi atla ↗</button></div></div>
+<header class="top"><a class="brand" href="./">⊞ <b>Wolf_Tracer</b><span> / RESEARCH CONSOLE</span></a><span class="status"><i></i> SYSTEM ONLINE <em>· R02</em></span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">// 001 &nbsp; OPEN SOURCE TERMINAL</p><h1>Follow <span>the signal.</span></h1><p>Bir sinyalden başla. Kaynağa dön. Adayları kanıtla karşılaştır.</p></div><div class="scope" aria-hidden="true"><div></div><span>◎</span></div></section>
+<p class="eyebrow">// 01 &nbsp; RESEARCH MODES</p><nav class="modes" id="modes" aria-label="Araştırma modu"></nav>
+<section class="work">
+<form id="form" class="panel">
+<div class="panelhead"><div><p class="eyebrow">// 02 &nbsp; CASE INPUT</p><h2 id="mode-title"></h2><p id="mode-desc"></p></div><div class="tools"><button type="button" class="muted" id="demo">Örnek vaka ↗</button><button type="button" class="muted" id="konak" hidden>Konak · Gerçek vaka</button></div></div>
+<div id="fields"></div>
+<label for="notes">Ekstra detaylar <span>İSTEĞE BAĞLI · YEREL NOT</span></label><textarea id="notes" rows="3" maxlength="3000" placeholder="Araştırma notlarını ekle. Bu kutu otomatik sorgulara veya Gemini’ye gönderilmez."></textarea>
+<details id="manual" open><summary>Aday / kaynak ekle <small>İSTEĞE BAĞLI</small></summary><div class="entry"><label>Başlık<input id="source-title" maxlength="120" placeholder="Aday veya sayfa başlığı"></label><label>Herkese açık HTTPS bağlantısı<input id="source-url" maxlength="500" placeholder="https://…"></label><label class="wide">Özgün kaynak URL’si (türev ise)<input id="source-origin" maxlength="500" placeholder="Yeniden kullanılan özgün belge / görsel"></label><label class="wide">Açık kanıt notu<input id="source-note" maxlength="500" placeholder="Bu sayfada hangi ipucu var?"></label></div><button type="button" class="muted" id="add-source">＋ Listeye ekle</button><ul id="source-list"></ul></details>
+<div class="formfoot"><label id="depth-wrap">Tarama genişliği<select id="depth"><option value="quick">Quick Sweep · kaynak başına 1</option><option value="deep">Deep Sweep · kaynak başına en çok 2</option></select></label><button class="primary" id="go" type="submit">ARAŞTIR <b>↗</b></button><button id="stop" type="button" class="muted" hidden>Durdur</button></div><p id="disclosure" class="notice"></p><div id="provider-strip" class="provider-strip"></div>
+</form>
+<aside class="panel radar"><p class="eyebrow">// SIGNAL LOG</p><h2>Scan Console</h2><div class="track"><div id="progress"></div></div><div id="scan-stats" class="notice"></div><ol id="log" aria-live="polite"><li>Girdi bekleniyor.</li></ol><hr><p class="eyebrow">EVIDENCE PROTOCOL</p><ul class="legend"><li><b class="green">+</b> Destek: ağırlık ekler</li><li><b class="pink">−</b> Çelişki: ağırlık düşürür; adayı silmez</li><li><b class="dim">○</b> Bilinmiyor: sıfır puan</li></ul><p class="notice">Puan bir olasılık yüzdesi değildir. Az kanıtlı ama yüksek puanlı adayları “kapsama” ile ayırt et.</p></aside>
+</section>
+<section class="results panel" id="results" hidden><div class="panelhead"><div><p class="eyebrow">// 03 &nbsp; CASE OUTPUT</p><h2>Evidence Board</h2></div><div class="tools"><button class="muted" id="export">Özeti kopyala</button><button class="muted" id="json">Dosyayı indir · JSON</button></div></div><div id="out"></div><div id="ai-box" hidden><button type="button" class="muted" id="ai">Gemini ile kaynak özeti</button><p class="notice">Sadece ekrandaki herkese açık kaynak başlıkları ve kesitleri gönderilir. Kişisel/hassas bilgi göndermeyin.</p><p id="ai-result" aria-live="polite"></p></div></section>
+</main>
+<footer><span>Wolf_Tracer / RELEASE 02</span><span>DEVAM ETMEDEN ÖNCE KAYNAĞI AÇ.</span></footer>
+</body></html>
