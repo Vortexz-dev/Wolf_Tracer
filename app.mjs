@@ -1,10 +1,11 @@
-import {MODES,DEMOS,STATES,criteria,score,queryPlan,mergeSources,safeUrl,compare} from "./core.mjs";
+import {consolidate, doiOf, evidenceLedger, urlKey} from './ledger.mjs';
+import {MODES,DEMOS,STATES,criteria,score,queryPlan,safeUrl,compare} from "./core.mjs";
 import {selectedProviders,planScans,requestScan,runQueue} from './providers.mjs';
-import {KONAK_INPUT,KONAK_SOURCES,evidenceRoots,provisional} from './provenance.mjs';
+import {KONAK_INPUT,KONAK_SOURCES,provisional} from './provenance.mjs';
 const $ = id=>document.getElementById(id);
 function el(tag,content,cls){const e=document.createElement(tag);if(content!==undefined)e.textContent=content;if(cls)e.className=cls;return e;}
 function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noreferrer noopener';return a;}
-let mode='person', example=false, active, cards=[], rules=[], manual=[], snapshot={}, aiReady=false, aiRows=[];
+let mode='source', example=false, active, cards=[], rules=[], manual=[], snapshot={}, aiReady=false, aiRows=[];
 const drafts={};
 let engine=null,engineCap={};
 async function engineRequest(target,path,args={},signal){
@@ -66,7 +67,7 @@ function modeForm(data={}){
  $('depth-wrap').hidden=mode==='person';
  $('demo').textContent=example?'Örneği kapat':'Örnek';$('konak').hidden=mode==='person';updateProviders();
  [...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
- info(mode==='person'?'Kişi: Açık profil arama bağlantılarını sen açarsın ve adayları sen eklersin. Sistem profilleri arka planda toplamaz.':'Yer, zaman ve kaynak: Yalnızca yapılandırılmış arama ipuçları seçtiğin kaynaklara gönderilir. Hassas veya kişisel bilgi girmeyin. Ekstra notlar ve manuel kaynaklar gönderilmez.');
+ info(mode==='person'?'Bilinen açık hesapları kontrol et. Kullanıcı adı, kimlik kanıtı değildir.':'Özel notlar gönderilmez. Hassas bilgi girme.');
  renderManual();
 }
 Object.entries(MODES).forEach(([key,m])=>{
@@ -98,29 +99,23 @@ function showExample(kind){
 }
 $('demo').onclick=()=>showExample(example||'fiction');
 $('konak').onclick=()=>showExample('konak');
-function openSearch(mode,data){
- const plan=queryPlan(mode,data,'quick');
- const rows=plan.flatMap(q=>[
-  ['Açık web',q],
-  ...(mode==='person'?[['Instagram',q+' site:instagram.com'],['GitHub',q+' site:github.com']]:[])
- ]);
- return rows.map(([title,q])=>link(title+' ↗','https://www.google.com/search?q='+encodeURIComponent(q)));
-}
 function handleLookup(input){
  const box=el('div',undefined,'querylinks');
+ const permission=el('label',undefined,'chip'), consent=el('input');consent.type='checkbox';
+ permission.append(consent,document.createTextNode(' Kendi hesabım veya izinli bir hesap'));box.append(permission);
  const handle=input.replace(/^@/,'').trim();
  const add=(provider,label,lookup)=>{
-  const b=el('button',label,'muted');b.type='button';
+  const b=el('button',label,'muted');b.type='button';b.disabled=true;consent.addEventListener('change',()=>{b.disabled=!consent.checked;});
   const p=el('span',' Tam kullanıcı adıyla bakılır; kimlik doğrulanmaz.','notice');
   b.onclick=async()=>{
-   const context=snapshot;b.disabled=true;p.textContent=' Yanıt bekleniyor…';
+   if(!consent.checked)return; const context=snapshot;b.disabled=true;p.textContent=' Yanıt bekleniyor…';
    try{
     const rows=await lookup();
     if(snapshot!==context||$('results').hidden)return;
     if(!rows.length){p.textContent=' Açık kayıt dönmedi.';return;}
-    cards=mergeSources([...rows,...cards]);snapshot.checked??={};snapshot.checked[provider]=true;renderResults();
+    cards=consolidate([...rows,...cards]);snapshot.checked??={};snapshot.checked[provider]=true;renderResults();
    }catch{p.textContent=' Servis yanıt vermedi veya kota dolu.';}
-   finally{b.disabled=false;}
+   finally{b.disabled=!consent.checked;}
   };
   if(snapshot.checked?.[provider])p.textContent=' Kontrol edildi; kimlik doğrulanmadı.';
   box.append(b,p);
@@ -141,7 +136,7 @@ async function run(ev){
  const data=read(), m=mode, demo=example;
  clearResults();rules=criteria(m,data);
  if(!rules.length&&!manual.length){log('En az bir arama ipucu ya da bir aday bağlantısı ekle.');return;}
- snapshot={m,data,demo,links:[],scan:[]};$('scan-stats').textContent='';
+ snapshot={m,data,demo,scan:[]};$('scan-stats').textContent='';
  $('log').replaceChildren();log(demo?'Örnek veri yükleniyor. Ağ çağrısı yok.':'Araştırma planı hazır.');
  $('go').disabled=true;progress(16);
  const aborter=new AbortController();active=aborter;
@@ -150,18 +145,20 @@ async function run(ev){
   if(demo==='konak'){result=KONAK_SOURCES.map(c=>({...c,evidence:{...c.evidence}}));}
   else if(demo){result=DEMOS[m].rows.map(([title,note,evidence])=>({title,note,source:'Kurgusal örnek',evidence:{...evidence},demo:true}));}
   else if(m==='person'){
-   snapshot.links=openSearch(m,data);
+
    for(const key of ['site','worklink']){const url=safeUrl(data[key]);if(url)result.push({title:'Bilinen profil / site',url,note:'Formdan geldi. Profilin varlığı veya kimliği doğrulanmadı.',source:'Kullanıcının verdiği link',evidence:{}});}
-   log('Açık profil bağlantıları hazır. Manuel adayları kanıt tablosunda karşılaştır.');
+   log('Verilen hesap ve bağlantılar hazır. Otomatik kişi taraması yapılmadı.');
   } else {
-   const seed=safeUrl(data.ref);if(seed)result.push({title:'Bilinen referans',url:seed,note:'Formdan geldi. İçeriği otomatik doğrulanmadı.',source:'Kullanıcının verdiği link',evidence:{}});
-   const depth=$('depth').value, plan=queryPlan(m,data,depth);
+   const seed=safeUrl(data.ref);if(seed&&(m!=='source'||!doiOf(seed)))result.push({title:'Bilinen referans',url:seed,note:'Formdan geldi. İçeriği otomatik doğrulanmadı.',source:'Kullanıcının verdiği link',evidence:{}});
+   const depth=$('depth').value, doi=m==='source'&&(doiOf(data.identifier)||doiOf(data.ref)||doiOf(data.name)), outbound=Object.fromEntries(Object.entries(data).filter(([,v])=>!/(?:https?:\/\/|www\.)|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+\d{1,3}\s*)?(?:\d[ .()-]*){10,}/i.test(v))), plan=queryPlan(m,m==='source'?{...outbound,author:''}:outbound,depth);
    const enabled=new Set([...$('provider-strip').querySelectorAll('input:checked')].map(x=>x.value));
-   const jobs=planScans(m,depth,plan).filter(x=>enabled.has(x.id));
+   const jobs=planScans(m,depth,plan,doi).filter(x=>enabled.has(x.id));
    const target=engine;
-   if(target&&plan.length)for(const [id,name] of [['grounded','Gemini / Google Search'],['youtube','YouTube Data API']])
+   if(!doi&&target&&plan.length)for(const [id,name] of [['grounded','Gemini / Google Search'],['youtube','YouTube Data API']])
     if(enabled.has(id)&&engineCap[id])jobs.push({id,name,q:plan[0],remote:true});
 
+   snapshot.plan=jobs.map(({name,q,exact})=>({source:name,query:q,exact:Boolean(exact)}));
+   if(doi)log(jobs.length?'Tam DOI doğrulaması · benzer başlık aranmadı.':'Tam DOI için Crossref’i seç.');
    if(jobs.length)$('stop').hidden=false;
    log(jobs.length+' sınırlı sorgu · '+new Set(jobs.map(x=>x.id)).size+' açık veri kaynağı.');
    const fetchOne=async(job,signal)=>{
@@ -172,19 +169,20 @@ async function run(ev){
    const output=await runQueue(jobs,fetchOne,aborter.signal,e=>{
     if(active!==aborter)return;
     if(e.state==='running'){log(e.job.name+' aranıyor…');return;}
-    const label=e.state==='complete'?e.count+' kayıt':e.state==='empty'?'sonuç yok':'yanıt alınmadı';
+    const label=e.state==='complete'?e.count+' kayıt':e.state==='empty'?'kayıt dönmedi':'servis hatası';
     snapshot.scan.push({source:e.job.name,query:e.job.q,state:e.state,count:e.count||0});
     log(e.job.name+' · '+label,e.state==='complete'?'success':e.state==='empty'?undefined:'warn');
     progress(20+70*e.finished/Math.max(e.total,1));
     $('scan-stats').textContent=e.finished+'/'+e.total+' sorgu sonuçlandı';
    });
    if(active!==aborter)return;
-   result.push(...output.results.map(c=>{const evidence=provisional(rules,c);return {...c,evidence,auto:Object.keys(evidence)};}));
+   if(doi&&seed&&!output.results.some(c=>doiOf(c.url)===doiOf(seed)))result.push({title:'Verilen DOI bağlantısı',url:seed,note:'Bu bağlantı Crossref sonucuyla doğrulanmadı.',source:'Kullanıcının verdiği link',evidence:{}});
+   result.push(...output.results.map(c=>({...c,auto:Object.keys(provisional(rules,c))})));
    if(output.fail.length)log(output.fail.length+' istek başarısız. Bu, internette kayıt olmadığı anlamına gelmez.');
    if(output.aborted){snapshot.aborted=true;log('Tarama durduruldu. Önceden tamamlanan kaynaklar korunuyor.','warn');}
   }
   if(active!==aborter||m!==mode||demo!==example)return;
-  cards=mergeSources(result).slice(0,72);
+  cards=consolidate(result).slice(0,72);
   aiRows=cards.filter(c=>c.provider&&c.note).slice(0,8);
   log(cards.length+' aday / kaynak kartı. Otomatik metin eşleşmeleri ön değerlendirmedir.');
   if(!snapshot.aborted)progress(100);renderResults();
@@ -196,16 +194,35 @@ function renderResults(){
  $('results').hidden=false;
  const out=$('out');out.replaceChildren();$('result-count').textContent=cards.length+' kayıt';
  if(snapshot.m==='person'&&!snapshot.demo&&snapshot.data.handle){out.append(handleLookup(snapshot.data.handle));}
- if(snapshot.links.length){out.append(el('p','Bu bağlantılar bir arama açar. Profil bulunduğu veya doğrulandığı anlamına gelmez.','notice'));const r=el('div',undefined,'querylinks');r.append(...snapshot.links);out.append(r);}
  if(!cards.length){out.append(el('p','Karşılaştırılacak aday yok. İpucu değiştir veya bulduğun açık kaynağı elle ekleyip yeniden çalıştır.','notice'));}
- const roots=evidenceRoots(cards);
- const coreCount=new Set([...roots.values()].filter(Boolean)).size;
- if(cards.some(c=>c.origin))out.append(el('p',cards.length+' kayıt · '+coreCount+' kaynak kökeni. Türev ile özgünü ayrı teyit sayma.','notice roots'));
- const typed=cards.flatMap(c=>(c.facts||[]).filter(f=>/^\d{4}(?:-\d{2})?/.test(f.value)).map(f=>({c,f}))).sort((a,b)=>a.f.value.localeCompare(b.f.value));
- if(typed.length){
-  const d=el('details');d.open=snapshot.demo==='konak';d.append(el('summary','Chronology · Türlerine göre tarihler'));
-  const list=el('ul',undefined,'fact-list timeline');for(const {c,f} of typed){const row=el('li',f.value+' · '+f.kind+' · ');row.append(link(c.title,c.url));list.append(row);}
-  d.append(list);out.append(d);
+ const ledger=evidenceLedger(cards);
+ if(ledger.lineages.some(g=>g.members.length>1)||ledger.rows.some(r=>!r.root)||cards.some(c=>c.receipts?.length>1)){
+  const d=el('details',undefined,'evidence-desk');d.open=true;d.append(el('summary','Kaynak zinciri'));
+  d.append(el('p','Bağlantısı gösterilen kopyalar birlikte. Ayrı satırlar tek başına bağımsız doğrulama değil.','notice'));
+  for(const {root,members} of ledger.lineages.filter(g=>g.members.length>1)){
+   const box=el('div',undefined,'evidence-row');box.append(link('Kök kaynağı aç',root));
+   const links=el('ul');for(const row of members){const li=el('li');li.append(link(row.title,row.url));links.append(li);}box.append(links);d.append(box);
+  }
+  const bad=ledger.rows.filter(r=>!r.root);
+  if(bad.length){const list=el('ul');for(const row of bad){const li=el('li',row.status==='cycle'?'Döngü · ':'Çatışan köken · ');li.append(link(row.title,row.url));list.append(li);}d.append(list);}
+  for(const c of cards.filter(c=>c.receipts?.length>1)){const p=el('p','Aynı bağlantıyı veren kayıtlar: '+[...new Set(c.receipts.map(r=>r.source))].join(' · '),'notice');d.append(p);}
+  out.append(d);
+ }
+ if(ledger.dates.length){
+  const d=el('details',undefined,'evidence-desk');d.open=snapshot.demo==='konak';d.append(el('summary','Tarihler ve dayanakları'));
+  for(const kind of new Set(ledger.dates.map(f=>f.kind))){
+   const section=el('section',undefined,'evidence-row');section.append(el('h3',kind));const list=el('ul');
+   for(const f of ledger.dates.filter(f=>f.kind===kind)){const li=el('li',f.value+' · ');li.append(link(f.title,f.url));list.append(li);}section.append(list);d.append(section);
+  }out.append(d);
+ }
+ if(snapshot.plan?.length){
+  const d=el('details',undefined,'evidence-desk');d.append(el('summary','Sorgu kayıtları'));const ol=el('ol');
+  const finished=[...snapshot.scan];
+  for(const job of snapshot.plan){
+   const i=finished.findIndex(r=>r.source===job.source&&r.query===job.query),r=i<0?null:finished.splice(i,1)[0];
+   const outcome=r?.state==='complete'?r.count+' kayıt':r?.state==='empty'?'Boş yanıt':r?.state==='failed'?'Servis hatası':snapshot.aborted?'İptal edildi / tamamlanmadı':'Tamamlanmadı';
+   ol.append(el('li',job.source+' · '+job.query+' · '+outcome));
+  }d.append(ol);out.append(d);
  }
  const ranking=el('button','Puana göre sırala','muted');
  const pair=el('div',undefined,'pair');
@@ -236,7 +253,7 @@ function renderResults(){
   const article=el('article',undefined,'candidate'),h=el('h3');h.append(c.url?link(c.title,c.url):document.createTextNode(c.title));
   const m=el('p',metric(c),'metric');article.append(h,el('p',c.source,'eyebrow'),m,el('p',c.note||'Kaynağı açıp gerekçeyi kontrol et.','note'));
   if(c.origin){const p=el('p','Türev · ' ,'notice roots');p.append(link('Özgün kaynağı aç',c.origin));article.append(p);}
-  if(c.auto?.length)article.append(el('p','Ön eşleşme · '+rules.filter(f=>c.auto.includes(f.id)).map(f=>f.label).join(', ')+'. Kaynağı açıp doğrula.','notice'));
+  if(c.auto?.length)article.append(el('p','Metin izi · '+rules.filter(f=>c.auto.includes(f.id)).map(f=>f.label).join(', '),'notice'));
   if(c.facts?.length){const ul=el('ul',undefined,'fact-list');ul.append(...c.facts.map(f=>el('li',f.kind+': '+f.value)));article.append(ul);}
 
   if(rules.length){const d=el('details');d.open=snapshot.demo;d.append(el('summary','Kanıtı değerlendir'));const entry=el('div',undefined,'entry');
@@ -253,8 +270,8 @@ $('export').onclick=async()=>{
  try{await navigator.clipboard.writeText(overview);$('export').textContent='Kopyalandı';}catch{const a=el('a');const url=URL.createObjectURL(new Blob([overview],{type:'text/plain'}));a.href=url;a.download='Wolf_Tracer-ozet.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);$('export').textContent='Özet indirildi';}
 };
 $('json').onclick=()=>{
- const roots=evidenceRoots(cards);
- const data={version:'R04',mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:roots.get(c),facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
+ const ledger=evidenceLedger(cards);
+ const data={version:'R05',ledger,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');
  a.href=url;a.download='Wolf_Tracer-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };

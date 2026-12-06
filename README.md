@@ -1,4 +1,4 @@
-# Wolf_Tracer R04
+# Wolf_Tracer R05
 
 Dört modlu, Türkçe açık kaynak araştırma terminali. **Person · Place · Time · Source**. Cyberpunk boot atlanabilir ve hareket azaltma ayarına uyar.
 
@@ -14,7 +14,7 @@ Site statik çalışır. Bir Node servisi veya API anahtarı zorunlu değildir. 
 
 | Mod | Bağlantılar | Ne gösterir? |
 | --- | --- | --- |
-| Person | Kullanıcının açtığı Google/Instagram/GitHub aramaları, isteğe bağlı GitHub tam kullanıcı adı kontrolü, manuel URL | Kaynak bağlantısı ve aday incelemesi, kesin kimlik hükmü yok |
+| Person | Kullanıcının verdiği açık URL; kendi veya izinli hesap için isteğe bağlı GitHub tam kullanıcı adı kontrolü | Kaynak bağlantısı ve aday incelemesi, kesin kimlik hükmü yok |
 | Place | Wikipedia TR/EN, Wikidata, Commons, Open-Meteo/GeoNames | Açık kamusal yer kayıtları, görsel dosya bilgileri ve kamusal yer merkezleri |
 | Time | Wikipedia TR/EN, Wikidata, Commons, Crossref, Open Library | Örneğin kamera kaydı, Commons yüklemesi ve bibliyografik yayın tarihi ayrı |
 | Source | Wikipedia TR/EN, Wikidata, Commons, Crossref, Open Library | Açık kaynak zinciri; özgün kaynak bilgisi elle bağlanabilir |
@@ -22,6 +22,8 @@ Site statik çalışır. Bir Node servisi veya API anahtarı zorunlu değildir. 
 Quick Sweep kaynak başına bir sorgu; Deep Sweep kaynak başına en çok iki (GeoNames bir). Her mod kendi sağlayıcı listesini sunar. En çok üç eşzamanlı istek; kaynak başına 9,5 saniye istek süresi sınırı. Yanıt hatası, gerçek boş cevap ve iptal ayrı. Süren oturumu iptal etmek tamamlanan çıktıları korur. Erişim bariyerleri aşılmaz; tüm internet ve sosyal platform taraması yok. Kişisel/hassas bilgileri araştırma servislerine göndermeyin; ekstra notlar otomatik aramaya girmez.
 
 ## Evidence Board
+
+R05: **Kaynak** modunda DOI girildiğinde Crossref’te yalnızca tam eşleşme sorgulanır. **Kaynak zinciri**, açık köken bağlantısını izler ve çatışan/döngüsel zincirleri ayırır. Aynı URL için kaydedilen kaynak notları korunur. Tarihler türlerine göre ayrılır ve dayanaklarına bağlanır. Metin izleri tek başına kanıt puanı değildir. **Sorgu kayıtları** boş yanıtı, servis hatasını ve iptali ayrı gösterir.
 
 - Boş girdi kriter olmaz. Kaynakta bilinmeyen değer sıfır; destek artı, çelişki eksi. Çelişki adayı silmez. Kapsama skorla aynı şey değil.
 - Tam metin eşleşmeleri yalnızca otomatik **ön eşleşme** oluşturur. Bir kullanıcı adı veya arama kesiti kimlik kanıtı değildir. Her alan elle düzeltilebilir, Signal Matrix iki kartı karşılaştırır.

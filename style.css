@@ -116,3 +116,11 @@ summary+label{margin-top:12px}
 @media(max-width:650px){.wrap{width:calc(100% - 26px)}.shell{padding-top:17px}.top-inner{min-height:58px;gap:10px}.top-section{display:none}.top-actions{gap:7px}.brand img{width:34px;height:34px}.brand{font-size:1.06rem}.mode{font-size:.78rem;min-height:41px;gap:4px}.mode b{width:auto;font-size:1rem}.columns{grid-template-columns:minmax(0,1fr)}.radar{position:static}.scope svg{max-height:126px}.desk-title h1{font-size:1.86rem}.panel{padding:15px}.tools{max-width:51%}.panelhead h2{font-size:1.17rem}}
 @media(max-width:375px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.entry{grid-template-columns:1fr}.panelhead{gap:6px}.desk-title h1{font-size:1.58rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.boot.off{display:none}.scope-sweep{display:none}}
+
+/* Evidence Desk keeps dates grouped by what each source actually dates. */
+.evidence-desk{border:1px solid var(--edge);background:var(--well);border-radius:5px;padding:12px 14px}
+.evidence-desk[open]{animation:reveal .19s ease-out}
+.evidence-desk .evidence-row{border-top:1px solid var(--line);padding:10px 0;margin-top:9px}
+.evidence-desk h3{font-size:.79rem;color:var(--ice);margin:0 0 4px}
+.evidence-desk ul,.evidence-desk ol{padding-left:1.25rem;margin:.4rem 0;overflow-wrap:anywhere;color:var(--soft);font-size:.81rem}
+.evidence-desk li{padding:.15rem 0}
