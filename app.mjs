@@ -1,3 +1,4 @@
+import {installIntersection} from './intersection-ui.mjs';
 import {installArchive} from './archive-ui.mjs';
 import {installNearby} from './nearby-ui.mjs';
 import {placeJobs,publicPlaces} from './places.mjs';
@@ -11,6 +12,7 @@ function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.re
 let mode='source', example=false, active, cards=[], rules=[], manual=[], snapshot={}, aiReady=false, aiRows=[];
 const drafts={};
 const toggleNearby=installNearby();
+const toggleIntersection=installIntersection();
 const toggleArchive=installArchive();
 let engine=null,engineCap={};
 async function engineRequest(target,path,args={},signal){
@@ -62,6 +64,7 @@ function clearResults(){cards=[];rules=[];aiRows=[];$('ai-box').hidden=true;$('a
 function saveDraft(){drafts[mode]={data:read(),notes:$('notes').value,manual:[...manual]};}
 function modeForm(data={}){
  toggleNearby(mode==='place'&&!example);
+ toggleIntersection(mode==='place'&&!example);
  toggleArchive(['time','source'].includes(mode)&&!example);
  const m=MODES[mode];$('mode-title').textContent=m.title;$('mode-desc').textContent=m.desc;
  $('fields').replaceChildren(...m.groups.map((g,i)=>{
@@ -303,7 +306,7 @@ $('export').onclick=async()=>{
 };
 $('json').onclick=()=>{
  const ledger=evidenceLedger(cards);
- const data={version:'R09',ledger,places:snapshot.places,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
+ const data={version:'R10',ledger,places:snapshot.places,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');
  a.href=url;a.download='Wolf_Tracer-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };

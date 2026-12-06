@@ -9,7 +9,7 @@
 | R07 · Çevre ipuçları | Türkçe cümleden bilinen kamusal merkez, süre, işletme türü ve ad ipucunu ayır; gerçek harita kayıtlarında çevreyi sorgula | Forum İstanbul örneğinde uydurma ad eşleşmesi yok; Eyfel + “Mars” örneğinde park birinci. Yolculuk süresi diye kuş uçuşu mesafe verilmez |
 | R08 · Arşiv kanıtı | Verilen açık bir sayfayı yakalama tarihine göre sorgula; eski, yeni ve yinelenen arşiv kayıtlarını ayır | Aynı sayfanın iki tarihli gerçek örneği; arşiv yakalaması ilk yayın veya çekim tarihi sanılmaz |
 | R09 · Sorgu makbuzu | Her ipucunun hangi servise gittiğini, hangisinin yalnızca sıralamada kullanıldığını ve hangi sorgunun başarısız olduğunu indir | Çevre araştırması ve kaynak dayanakları yeniden incelenebilir; ham not ve erişim bilgisi dışa aktarılmaz |
-| Ad bilinmiyorsa | İşletme adı verilmeden tür, bilinen iki kamusal merkez ve mesafe kesişimiyle aday daralt | Gerçek bir işletme adı gizlenir; iki merkez birden kontrol edilir, boş indeks kesin yokluk sayılmaz |
+| R10 · Ad bilinmiyorsa | İşletme adı verilmeden tür, bilinen iki kamusal merkez ve mesafe kesişimiyle aday daralt | Gerçek bir işletme adı gizlenir; iki merkez birden kontrol edilir, boş indeks kesin yokluk sayılmaz |
 | Kendi açık işlerin | Bilinen kendi / izinli profesyonel site ve profillerden eser ve proje kredilerini keşfet; aynı isimli kişileri otomatik bağlama | Sahiplik bağlantısı varsa delili göster; eş isim tek başına kimlik olarak kabul edilmez |
 | Zaman ve kaynak | Kamusal etkinlik programı, kaynak kopyası ve ilk gözlemlenen yayın arasında karşılaştırma | Çelişkili tarihlerin dayanağı ayrı; ortak kök tek kanıt olarak kalır |
 | AI ile ipucu çözümleme | Ücretsiz çalışma imkânı doğrulanırsa, AI dağınık kamusal ipuçlarını düzenlesin ve eksik ayrıntıyı fark etsin | AI sorguları açıkça görünür; uydurulan koordinat, isim, tarih veya kaynak sonuca girmez. Anahtarsız yerel ayrıştırma her zaman çalışır |
@@ -31,3 +31,5 @@ R06 yer sağlayıcıları: [Open-Meteo konum API’si](https://open-meteo.com/en
 R07 kaynakları: [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API/en), [Photon API](https://github.com/komoot/photon/blob/master/docs/api-v1.md), [OpenStreetMap atfı](https://www.openstreetmap.org/copyright). Photon açık demo indeksi, tüm işletmelerin kaydı değildir; otomatik tamamlama, arka plan sorgusu veya toplu tarama yapılmaz.
 
 R08 kaynakları: [Internet Archive Wayback Availability](https://archive.org/help/wayback_api.php). Bu API iki tarih istendiğinde her hedef için en yakın erişilebilir yakalamayı döndürür; tüm arşiv geçmişi ya da ilk yayın sayılmaz.
+
+R10: [Photon kategori filtresi](https://github.com/komoot/photon/blob/master/docs/categories.md). İki sınırın kesişen dikdörtgeni sorgulanır; sonuçta gerçek kuş uçuşu hesaplarıyla iki daire de kontrol edilir. Sonuçlar Photon’un sınırlı OpenStreetMap indeksinden gelir.

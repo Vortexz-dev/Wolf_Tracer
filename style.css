@@ -135,3 +135,7 @@ summary+label{margin-top:12px}
 #nearby-picks button[aria-pressed=true]{border-color:var(--accent,#53e7cf)}
 #nearby-picks p,#nearby-output .candidate p{margin:.35rem 0;overflow-wrap:anywhere}
 #nearby-output .candidate{margin:.5rem 0}
+#intersection{margin-block:1rem;padding:.75rem;border:1px solid var(--line,#25344a);border-radius:.55rem}
+#lens-pick-a p,#lens-pick-b p,#lens-out .candidate p{margin:.35rem 0;overflow-wrap:anywhere}
+#lens-pick-a button[aria-pressed=true],#lens-pick-b button[aria-pressed=true]{border-color:var(--accent,#53e7cf)}
+#lens-out .candidate{margin:.5rem 0}

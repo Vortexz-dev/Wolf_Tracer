@@ -36,7 +36,7 @@ export function validInput(spec){
  return !!(clean(spec.anchor)&&!policy.test(spec.anchor)&&(!clean(spec.hint)||!policy.test(spec.hint))&&Object.hasOwn(categories,spec.category)&&Number.isInteger(spec.radius)&&spec.radius>=150&&spec.radius<=3000);
 }
 const earth='http://www.wikidata.org/entity/Q2';
-const types=new Set(['Q11315','Q1440300','Q1440476','Q570116','Q33506','Q12280','Q12518','Q55488','Q1248784','Q179700','Q4989906','Q7075','Q15243209','Q174782','Q153562','Q4663385','Q483110','Q57821','Q194195','Q22698']);
+const types=new Set(['Q11315','Q1440300','Q1440476','Q570116','Q33506','Q12280','Q12518','Q55488','Q928830','Q1248784','Q179700','Q4989906','Q7075','Q15243209','Q174782','Q153562','Q4663385','Q483110','Q57821','Q194195','Q22698']);
 const wd=(q)=>'https://www.wikidata.org/w/api.php?'+new URLSearchParams({...q,format:'json',origin:'*'});
 export const anchorSearchUrl=anchor=>wd({action:'wbsearchentities',search:clean(anchor),language:'tr',uselang:'tr',type:'item',limit:'8'});
 export const anchorEntityUrl=ids=>wd({action:'wbgetentities',ids:ids.filter(x=>/^Q\d+$/.test(x)).slice(0,8).join('|'),props:'claims|labels|descriptions',languages:'tr|en|fr'});
@@ -48,7 +48,7 @@ export function anchorRows(search,entities,query){
   if(!/^Q\d+$/.test(r.id)||classes.includes('Q5')||!classes.some(c=>types.has(c)))continue;
   const coords=statements(entity,'P625').filter(x=>x.globe===earth).map(x=>point(x.latitude,x.longitude,'Wikidata')).filter(Boolean);
   if(coords.length!==1)continue;
-  rows.push({id:r.id,label:String(entity.labels?.tr?.value??r.label??entity.labels?.en?.value??r.id).slice(0,120),description:String(r.description??'').slice(0,180),url:'https://www.wikidata.org/wiki/'+r.id,...coords[0]});
+  rows.push({id:r.id,label:String(entity.labels?.tr?.value??r.label??entity.labels?.en?.value??r.id).slice(0,120),description:String(r.description??'').slice(0,180),url:'https://www.wikidata.org/wiki/'+r.id,osmWays:statements(entity,'P10689').filter(v=>/^\d+$/.test(v)).slice(0,5),osmRelations:statements(entity,'P402').filter(v=>/^\d+$/.test(v)).slice(0,5),...coords[0]});
  }
  return rows.sort((a,b)=>Number(norm(b.label)===norm(query))-Number(norm(a.label)===norm(query)));
 }
@@ -70,7 +70,7 @@ export function photonRows(response){
  return response.features.map(f=>{
   const p=f.properties??{},geometry=f.geometry??{};
   const type=({N:'node',W:'way',R:'relation'})[p.osm_type];
-  return {type,id:p.osm_id,center:{lon:geometry.coordinates?.[0],lat:geometry.coordinates?.[1]},lat:geometry.coordinates?.[1],lon:geometry.coordinates?.[0],tags:{name:p.name,[p.osm_key]:p.osm_value}};
+  return {type,id:p.osm_id,center:{lon:geometry.coordinates?.[0],lat:geometry.coordinates?.[1]},lat:geometry.coordinates?.[1],lon:geometry.coordinates?.[0],tags:{name:p.name,access:p.access,[p.osm_key]:p.osm_value}};
  });
 }
 export function km(a,b){

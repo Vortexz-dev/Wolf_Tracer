@@ -4,21 +4,21 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#090d13">
  <title>Wolf_Tracer | Signal Desk</title>
- <link rel="icon" href="./wolf.svg?v=r09" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=r09">
- <script type="module" src="./app.mjs?v=r09"></script>
- <script type="module" src="./terminal.mjs?v=r09"></script>
+ <link rel="icon" href="./wolf.svg?v=r10" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=r10">
+ <script type="module" src="./app.mjs?v=r10"></script>
+ <script type="module" src="./terminal.mjs?v=r10"></script>
 </head>
 <body>
 <div class="boot" id="boot"><div class="bootbody">
- <div class="bootmark"><img src="./wolf.svg?v=r09" alt="" width="70" height="70"></div>
+ <div class="bootmark"><img src="./wolf.svg?v=r10" alt="" width="70" height="70"></div>
  <div class="bootname">WOLF<span>_TRACER</span></div><div class="loadline" aria-hidden="true"></div>
  <button type="button" id="skip">Atla</button>
 </div></div>
 <a class="skip-link" href="#desk">Araştırma alanına geç</a>
 <header class="top"><div class="wrap top-inner">
- <a class="brand" href="./"><img src="./wolf.svg?v=r09" alt="" width="42" height="42"><b>Wolf<span>_</span>Tracer</b></a>
+ <a class="brand" href="./"><img src="./wolf.svg?v=r10" alt="" width="42" height="42"><b>Wolf<span>_</span>Tracer</b></a>
 
- <div class="top-actions"><span class="version">R09</span><button type="button" id="engine-toggle" aria-expanded="false" aria-controls="engine-panel" class="muted"><span class="toggle-light" aria-hidden="true"></span>Bağlantılar</button></div>
+ <div class="top-actions"><span class="version">R10</span><button type="button" id="engine-toggle" aria-expanded="false" aria-controls="engine-panel" class="muted"><span class="toggle-light" aria-hidden="true"></span>Bağlantılar</button></div>
 </div></header>
 <main class="wrap shell" id="desk">
 <section id="engine-panel" class="panel" hidden><div class="panelhead"><div><h2>Arama servisleri</h2><p>Buraya yalnızca sunucu adresini ve erişim parolasını gir.</p></div></div>
@@ -49,6 +49,22 @@
   <p class="notice">Ham cümle bu sekmede kalır. Onayladığın merkez Wikidata’ya; arama ipuçları ve alan sınırı Photon’a gider. Bu indeks tüm yerleri kapsamaz; mesafe yolculuk süresi değildir.</p>
   <div class="nearby-actions"><button type="button" id="nearby-resolve" class="muted">Merkezi bul</button><button type="button" id="nearby-start" class="primary" disabled>Bu çevrede ara</button></div>
   <p id="nearby-status" class="notice" aria-live="polite"></p><div id="nearby-picks"></div><div id="nearby-output"></div>
+  <p class="notice">Harita verisi: <a href="https://www.openstreetmap.org/copyright" rel="noreferrer noopener" target="_blank">© OpenStreetMap katkıcıları</a>.</p>
+ </details>
+ <details id="intersection" hidden>
+  <summary>Adını bilmediğim yeri iki işaretle ara</summary>
+  <div class="entry nearby-fields">
+   <label>Birinci bilinen kamusal yer<input id="lens-a" maxlength="100" placeholder="Forum İstanbul" autocomplete="off"></label>
+   <label>Birinci yarıçap (m)<input id="lens-ra" inputmode="numeric" maxlength="4" placeholder="700"></label>
+   <label>İkinci bilinen kamusal yer<input id="lens-b" maxlength="100" placeholder="Kocatepe metro istasyonu" autocomplete="off"></label>
+   <label>İkinci yarıçap (m)<input id="lens-rb" inputmode="numeric" maxlength="4" placeholder="450"></label>
+   <label class="wide">Hedefin türü<select id="lens-kind"><option value="">Seç</option></select></label>
+  </div>
+  <p class="notice">Merkez adları Wikidata’ya; ortak alan ve tür Photon’a gönderilir. Hedef adı gerekmez. Mesafeler kuş uçuşudur.</p>
+  <button type="button" class="muted" id="lens-resolve">İki merkezi bul</button>
+  <div class="entry nearby-fields"><div id="lens-pick-a" aria-label="Birinci merkez adayları"></div><div id="lens-pick-b" aria-label="İkinci merkez adayları"></div></div>
+  <button type="button" class="primary" id="lens-go" disabled>Kesişimde ara</button>
+  <p class="notice" id="lens-status" aria-live="polite"></p><div id="lens-out"></div>
   <p class="notice">Harita verisi: <a href="https://www.openstreetmap.org/copyright" rel="noreferrer noopener" target="_blank">© OpenStreetMap katkıcıları</a>.</p>
  </details>
  <details id="archive-desk" hidden>
