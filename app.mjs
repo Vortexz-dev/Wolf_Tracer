@@ -1,3 +1,4 @@
+import {installArchive} from './archive-ui.mjs';
 import {installNearby} from './nearby-ui.mjs';
 import {placeJobs,publicPlaces} from './places.mjs';
 import {consolidate, doiOf, evidenceLedger, urlKey} from './ledger.mjs';
@@ -10,6 +11,7 @@ function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.re
 let mode='source', example=false, active, cards=[], rules=[], manual=[], snapshot={}, aiReady=false, aiRows=[];
 const drafts={};
 const toggleNearby=installNearby();
+const toggleArchive=installArchive();
 let engine=null,engineCap={};
 async function engineRequest(target,path,args={},signal){
  const opts={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(29500)]):AbortSignal.timeout(29500),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'};
@@ -60,6 +62,7 @@ function clearResults(){cards=[];rules=[];aiRows=[];$('ai-box').hidden=true;$('a
 function saveDraft(){drafts[mode]={data:read(),notes:$('notes').value,manual:[...manual]};}
 function modeForm(data={}){
  toggleNearby(mode==='place'&&!example);
+ toggleArchive(['time','source'].includes(mode)&&!example);
  const m=MODES[mode];$('mode-title').textContent=m.title;$('mode-desc').textContent=m.desc;
  $('fields').replaceChildren(...m.groups.map((g,i)=>{
   const d=el('details',undefined,'fieldset');d.open=i===0||example;
@@ -300,7 +303,7 @@ $('export').onclick=async()=>{
 };
 $('json').onclick=()=>{
  const ledger=evidenceLedger(cards);
- const data={version:'R07',ledger,places:snapshot.places,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
+ const data={version:'R08',ledger,places:snapshot.places,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');
  a.href=url;a.download='Wolf_Tracer-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };

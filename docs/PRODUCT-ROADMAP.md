@@ -7,7 +7,7 @@
 | R05 · Kanıt | Kesin DOI araması, kaynak zinciri, farklı tarih türleri | Kesin kimlik numarası benzer başlıklarla karışmaz; kopya ayrı teyit sayılmaz |
 | R06 · Katalog | Aynı adlı kamusal yerleri bölge ve ülke alanlarıyla ayırma | Massachusetts, İngiltere ve Kanada adayları ayrı; çelişki ile eksik kanıt ayrılır |
 | R07 · Çevre ipuçları | Türkçe cümleden bilinen kamusal merkez, süre, işletme türü ve ad ipucunu ayır; gerçek harita kayıtlarında çevreyi sorgula | Forum İstanbul örneğinde uydurma ad eşleşmesi yok; Eyfel + “Mars” örneğinde park birinci. Yolculuk süresi diye kuş uçuşu mesafe verilmez |
-| Arşiv kanıtı | Verilen açık bir sayfayı yakalama tarihine göre sorgula; eski, yeni ve yinelenen arşiv kayıtlarını ayır | Aynı sayfanın iki tarihli gerçek örneği; arşiv yakalaması ilk yayın veya çekim tarihi sanılmaz |
+| R08 · Arşiv kanıtı | Verilen açık bir sayfayı yakalama tarihine göre sorgula; eski, yeni ve yinelenen arşiv kayıtlarını ayır | Aynı sayfanın iki tarihli gerçek örneği; arşiv yakalaması ilk yayın veya çekim tarihi sanılmaz |
 | Sorgu makbuzu | Her ipucunun hangi servise gittiğini, hangisinin yalnızca sıralamada kullanıldığını ve hangi sorgunun başarısız olduğunu indir | Çevre araması ve kaynak araması yeniden incelenebilir; ham not ve erişim bilgisi dışa aktarılmaz |
 | Ad bilinmiyorsa | İşletme adı verilmeden tür, bilinen iki kamusal merkez ve mesafe kesişimiyle aday daralt | Gerçek bir işletme adı gizlenir; iki merkez birden kontrol edilir, boş indeks kesin yokluk sayılmaz |
 | Kendi açık işlerin | Bilinen kendi / izinli profesyonel site ve profillerden eser ve proje kredilerini keşfet; aynı isimli kişileri otomatik bağlama | Sahiplik bağlantısı varsa delili göster; eş isim tek başına kimlik olarak kabul edilmez |
@@ -29,3 +29,5 @@ Resmî referanslar: [Crossref REST API](https://www.crossref.org/documentation/r
 R06 yer sağlayıcıları: [Open-Meteo konum API’si](https://open-meteo.com/en/docs/geocoding-api) ve [MediaWiki koordinat alanı](https://www.mediawiki.org/wiki/API:Geosearch). Ayrı katalog kimlikleri birleştirilmez; İngilizce ve Türkçe Wikipedia kayıtları ancak aynı Wikidata kimliğini verirse birlikte görünür.
 
 R07 kaynakları: [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API/en), [Photon API](https://github.com/komoot/photon/blob/master/docs/api-v1.md), [OpenStreetMap atfı](https://www.openstreetmap.org/copyright). Photon açık demo indeksi, tüm işletmelerin kaydı değildir; otomatik tamamlama, arka plan sorgusu veya toplu tarama yapılmaz.
+
+R08 kaynakları: [Internet Archive Wayback Availability](https://archive.org/help/wayback_api.php). Bu API iki tarih istendiğinde her hedef için en yakın erişilebilir yakalamayı döndürür; tüm arşiv geçmişi ya da ilk yayın sayılmaz.
