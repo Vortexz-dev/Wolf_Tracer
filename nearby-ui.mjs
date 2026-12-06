@@ -1,13 +1,14 @@
 import {categories,parseNearby,validInput,rangeForWalk,anchorSearchUrl,anchorEntityUrl,anchorRows,nearbyPlan,nearbyRows,photonRows} from './nearby.mjs';
+import {mapReceipt,outcomes} from './receipt.mjs';
 const get=id=>document.getElementById(id);
 const el=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e;};
 const link=(label,href)=>{const a=el('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
 
 export function installNearby(){
  const panel=get('nearby'), input=get('nearby-input'), anchor=get('nearby-anchor'), hint=get('nearby-hint'), type=get('nearby-type'), radius=get('nearby-radius'), status=get('nearby-status'), picks=get('nearby-picks'), output=get('nearby-output'), resolve=get('nearby-resolve'), start=get('nearby-start');
- let key='',chosen,cuisine='',current,last=0;
+ let key='',chosen,cuisine='',current,last=0,foundation=null;
  const say=text=>{status.textContent=text;};
- const clear=()=>{key='';chosen=null;picks.replaceChildren();output.replaceChildren();start.disabled=true;};
+ const clear=()=>{key='';chosen=null;foundation=null;picks.replaceChildren();output.replaceChildren();start.disabled=true;};
  const builder=()=>({anchor:anchor.value,hint:hint.value,category:type.value,radius:Number(radius.value),cuisine});
  async function fetchJson(url,signal){
   const r=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(9000)]),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
@@ -34,9 +35,11 @@ export function installNearby(){
   clear();const phrase=anchor.value.trim(),job=new AbortController();current=job;resolve.disabled=true;say('Kamusal merkez aranıyor…');
   try{
    const r=await fetchJson(anchorSearchUrl(phrase),job.signal),search=(r.search??[]).filter(x=>/^Q\d+$/.test(x.id)).slice(0,8);
-   const rows=search.length?anchorRows(search,(await fetchJson(anchorEntityUrl(search.map(x=>x.id)),job.signal)).entities??{},phrase):[];
+   const ids=search.map(x=>x.id), entityResponse=ids.length?await fetchJson(anchorEntityUrl(ids),job.signal):null;
+   const entities=entityResponse?.entities??{}, rows=anchorRows(search,entities,phrase);
    if(job.signal.aborted)return;
    key=phrase;
+   foundation={lookup:{ok:true,count:search.length},entities:entityResponse?{ids,ok:true,count:Object.values(entities).filter(x=>x?.missing===undefined).length}:null};
    if(!rows.length){say('Doğrulanabilir kamusal merkez bulunmadı. Daha belirgin bir merkez adı dene.');return;}
    say('Aramayı başlatmadan önce doğru merkezi seç.');
    for(const row of rows){
@@ -56,14 +59,26 @@ export function installNearby(){
    const queries=nearbyPlan(selected,spec),attempts=[];let rows=[],limited=false;
    for(const q of queries){
     try{
-     const result=photonRows(await fetchJson(q.url,job.signal));attempts.push({query:q.query,ok:true});rows.push(...result);limited||=result.length>=14;
-    }catch(e){if(job.signal.aborted)return;attempts.push({query:q.query,ok:false});if(e.status===429||e.status===403)break;}
+     const result=photonRows(await fetchJson(q.url,job.signal));attempts.push({ok:true,count:result.length});rows.push(...result);limited||=result.length>=14;
+    }catch(e){if(job.signal.aborted)return;attempts.push({ok:false});if(e.status===429||e.status===403)break;}
    }
    if(job.signal.aborted||chosen!==selected)return;
    const nearby=nearbyRows({elements:rows},selected,spec,limited);
-   const tried=attempts.map(t=>t.query+(t.ok?'':' (yanıt yok)')).join(' · ');
    say(!attempts.some(t=>t.ok)?'Harita servisi yanıt vermedi.':nearby.rows.length?nearby.rows.length+' aday · '+spec.radius+' m kuş uçuşu sınırı.':'Bu harita indeksinde bu ipuçlarıyla aday dönmedi. Başka bir yazım veya yarıçap deneyebilirsin.');
-   const trace=el('p','Photon sorguları: '+tried+(limited?' · Servis sonucu sınırlandırdı.':''));trace.className='notice';output.append(trace);
+   const receipt=mapReceipt({anchor:selected,spec,foundation,attempts,nearby});
+   const audit=el('details');audit.className='evidence-desk';audit.append(el('summary','Sorgu makbuzu'));
+   const events=el('ol');
+   for(const row of [...receipt.anchorQueries,...receipt.mapQueries]){
+    events.append(el('li',row.source+' · '+(row.query||row.ids?.join(', ')||'sorgu yok')+' · '+outcomes[row.state]+(row.returned?' ('+row.returned+' ham kayıt)':'')));
+   }
+   const button=el('button','Makbuzu indir (JSON)');button.type='button';button.className='muted';
+   button.onclick=()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));
+    const a=el('a');a.href=url;a.download='Wolf_Tracer-cevre-makbuzu.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   };
+   audit.append(events,el('p','Photon sorguları aynı harita indeksini kullanır; ayrı teyit sayılmaz.'),el('p','JSON, gönderilmeye çalışılan sorgu terimlerini içerir. Paylaşmadan önce kontrol et.'),button);
+   if(limited)audit.append(el('p','En az bir sorgu servis sonuç sınırına ulaştı.'));
+   output.append(audit);
    for(const row of nearby.rows){
     const article=el('article'), h=el('h3');h.append(link(row.label,row.url));article.className='candidate';
     const detail=el('p',row.meters.toLocaleString('tr-TR')+' m kuş uçuşu · '+categories[spec.category].label);detail.className='metric';
