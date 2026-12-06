@@ -49,7 +49,7 @@ function updateProviders(){
 }
 $('depth').onchange=updateProviders;
 const read = ()=>Object.fromEntries([...$('fields').querySelectorAll('input')].map(x=>[x.name,x.value.trim()]));
-const log = msg=>{$('log').append(el('li',msg));$('log').scrollTop=$('log').scrollHeight;};
+const log = (msg,tone)=>{const line=el('li',msg);if(tone)line.dataset.tone=tone;$('log').append(line);$('log').scrollTop=$('log').scrollHeight;};
 const progress = n=>$('progress').style.width=n+'%';
 const info = msg=>$('disclosure').textContent=msg;
 function clearResults(){cards=[];rules=[];aiRows=[];$('ai-box').hidden=true;$('ai-result').textContent='';$('results').hidden=true;$('out').replaceChildren();$('export').textContent='Özeti kopyala';}
@@ -70,8 +70,8 @@ function modeForm(data={}){
  renderManual();
 }
 Object.entries(MODES).forEach(([key,m])=>{
- const b=el('button',undefined,'mode');b.dataset.mode=key;b.append(el('b',m.icon),document.createTextNode(m.title));
- b.onclick=()=>{if(mode===key)return;retire();if(!example)saveDraft();mode=key;example=false;clearResults();const d=drafts[key];manual=d?.manual??[];$('notes').value=d?.notes??'';clearManualForm();modeForm(d?.data);$('log').replaceChildren();log('Henüz tarama başlatılmadı.');progress(0);};$('modes').append(b);
+ const b=el('button',undefined,'mode');b.dataset.mode=key;const glyph=el('b',m.icon);glyph.setAttribute('aria-hidden','true');b.append(glyph,document.createTextNode(m.title));
+ b.onclick=()=>{if(mode===key)return;retire();if(!example)saveDraft();mode=key;example=false;clearResults();const d=drafts[key];manual=d?.manual??[];$('notes').value=d?.notes??'';clearManualForm();modeForm(d?.data);$('scan-stats').textContent='';$('log').replaceChildren();log('Henüz tarama başlatılmadı.');progress(0);};$('modes').append(b);
 });
 function clearManualForm(){for(const id of ['source-title','source-url','source-note','source-origin'])$(id).value='';}
 function renderManual(){
@@ -174,20 +174,20 @@ async function run(ev){
     if(e.state==='running'){log(e.job.name+' aranıyor…');return;}
     const label=e.state==='complete'?e.count+' kayıt':e.state==='empty'?'sonuç yok':'yanıt alınmadı';
     snapshot.scan.push({source:e.job.name,query:e.job.q,state:e.state,count:e.count||0});
-    log(e.job.name+' · '+label);
+    log(e.job.name+' · '+label,e.state==='complete'?'success':e.state==='empty'?undefined:'warn');
     progress(20+70*e.finished/Math.max(e.total,1));
     $('scan-stats').textContent=e.finished+'/'+e.total+' sorgu sonuçlandı';
    });
    if(active!==aborter)return;
    result.push(...output.results.map(c=>{const evidence=provisional(rules,c);return {...c,evidence,auto:Object.keys(evidence)};}));
    if(output.fail.length)log(output.fail.length+' istek başarısız. Bu, internette kayıt olmadığı anlamına gelmez.');
-   if(output.aborted)log('Tarama durduruldu. Önceden tamamlanan kaynaklar korunuyor.');
+   if(output.aborted){snapshot.aborted=true;log('Tarama durduruldu. Önceden tamamlanan kaynaklar korunuyor.','warn');}
   }
   if(active!==aborter||m!==mode||demo!==example)return;
   cards=mergeSources(result).slice(0,72);
   aiRows=cards.filter(c=>c.provider&&c.note).slice(0,8);
   log(cards.length+' aday / kaynak kartı. Otomatik metin eşleşmeleri ön değerlendirmedir.');
-  progress(100);renderResults();
+  if(!snapshot.aborted)progress(100);renderResults();
  } finally {if(active===aborter){active=undefined;$('go').disabled=false;$('stop').hidden=true;}}
 }
 $('form').addEventListener('submit',run);$('stop').onclick=()=>active?.abort();
@@ -254,7 +254,7 @@ $('export').onclick=async()=>{
 };
 $('json').onclick=()=>{
  const roots=evidenceRoots(cards);
- const data={version:'R03',mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:roots.get(c),facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
+ const data={version:'R04',mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:roots.get(c),facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');
  a.href=url;a.download='Wolf_Tracer-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };

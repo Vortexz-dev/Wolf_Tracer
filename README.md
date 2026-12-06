@@ -1,6 +1,10 @@
-# Wolf_Tracer R03
+# Wolf_Tracer R04
 
 Dört modlu, Türkçe açık kaynak araştırma terminali. **Person · Place · Time · Source**. Cyberpunk boot atlanabilir ve hareket azaltma ayarına uyar.
+
+## Signal Desk
+
+Karanlık, responsive arayüz. Tarama günlüğünün radar efekti yalnızca işler sürerken hareket eder; ilerleme çubuğu gerçek işlerin bitişini gösterir. Açılış atlanabilir ve hareket azaltma tercihi uygulanır.
 
 ## GitHub Pages
 

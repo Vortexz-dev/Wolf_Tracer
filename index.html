@@ -2,24 +2,38 @@
 <html lang="tr">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#222621">
- <title>Wolf_Tracer | Araştırma Masası</title>
- <link rel="icon" href="./wolf.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
- <script type="module" src="./app.mjs"></script>
+ <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#090d13">
+ <title>Wolf_Tracer | Signal Desk</title>
+ <link rel="icon" href="./wolf.svg?v=r04" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=r04">
+ <script type="module" src="./app.mjs?v=r04"></script>
+ <script type="module" src="./terminal.mjs?v=r04"></script>
 </head>
 <body>
-<div class="boot" id="boot"><div class="bootbody"><img src="./wolf.svg" alt="" width="96" height="96"><h1>Wolf<span>_Tracer</span></h1><div class="loadline"></div><button id="skip">Atla</button></div></div>
+<div class="boot" id="boot"><div class="bootbody">
+ <div class="bootmark"><img src="./wolf.svg?v=r04" alt="" width="70" height="70"></div>
+ <div class="bootname">WOLF<span>_TRACER</span></div><div class="loadline" aria-hidden="true"></div>
+ <button type="button" id="skip">Atla</button>
+</div></div>
+<a class="skip-link" href="#desk">Araştırma alanına geç</a>
 <header class="top"><div class="wrap top-inner">
- <a class="brand" href="./"><img src="./wolf.svg" alt="" width="44" height="44"><b>Wolf_Tracer</b></a>
- <button type="button" id="engine-toggle" aria-expanded="false" aria-controls="engine-panel" class="muted">Bağlantılar</button>
+ <a class="brand" href="./"><img src="./wolf.svg?v=r04" alt="" width="42" height="42"><b>Wolf<span>_</span>Tracer</b></a>
+ <span class="top-section">SIGNAL DESK</span>
+ <div class="top-actions"><span class="version">R04</span><button type="button" id="engine-toggle" aria-expanded="false" aria-controls="engine-panel" class="muted"><span class="toggle-light" aria-hidden="true"></span>Bağlantılar</button></div>
 </div></header>
-<main class="wrap">
+<main class="wrap shell" id="desk">
 <section id="engine-panel" class="panel" hidden><div class="panelhead"><div><h2>Arama servisleri</h2><p>Yerel motor açıksa otomatik bulunur. Uzak sunucu için erişim bilgilerini burada gir. Gemini anahtarı bu forma girilmez.</p></div></div>
  <div class="entry"><label>Sunucu adresi<input id="engine-url" type="url" placeholder="https://…" autocomplete="off"></label><label>Sunucu erişim parolası<input id="engine-pass" type="password" autocomplete="off"></label></div><button id="engine-connect" type="button">Bağlan</button><p class="notice" id="engine-status" aria-live="polite">Açık kaynak araması hazır. Gemini ve YouTube bağlı değil.</p>
 </section>
-<div class="desk-title"><h1>Araştırma masası</h1><span>R03</span></div>
-<nav class="modes" id="modes" aria-label="Araştırma modu"></nav>
 <div class="work">
+ <aside class="rail">
+  <h2 class="sect-label">Araştırma modu</h2>
+  <nav class="modes" id="modes" aria-label="Araştırma modu"></nav>
+  <div class="rail-cut" aria-hidden="true"></div>
+  <a class="repo" href="https://github.com/Vortexz-dev/Wolf_Tracer" target="_blank" rel="noopener noreferrer">Kaynak kodu <span aria-hidden="true">↗</span></a>
+ </aside>
+ <div class="workspace">
+ <div class="desk-title"><h1>Araştırma masası</h1><span id="desk-mode"></span></div>
+ <div class="columns">
 <form id="form" class="panel">
  <div class="panelhead"><div><h2 id="mode-title"></h2><p id="mode-desc"></p></div><div class="tools"><button type="button" class="muted" id="demo">Örnek</button><button type="button" class="muted" id="konak" hidden>Konak vakası</button></div></div>
  <div id="fields"></div>
@@ -28,15 +42,30 @@
   <div id="manual"><div class="entry"><label>Başlık<input id="source-title" maxlength="120"></label><label>Herkese açık bağlantı<input id="source-url" maxlength="500" placeholder="https://…"></label><label class="wide">Özgün kaynak (türev ise)<input id="source-origin" maxlength="500" placeholder="https://…"></label><label class="wide">Kanıt notu<input id="source-note" maxlength="500"></label></div><button type="button" class="muted" id="add-source">Kaynağı ekle</button><ul id="source-list"></ul></div>
  </details>
  <div class="formfoot"><label id="depth-wrap">Tarama<select id="depth"><option value="quick">Hızlı</option><option value="deep">Derin</option></select></label><button class="primary" id="go" type="submit">Araştır <span aria-hidden="true">↗</span></button><button id="stop" type="button" class="muted" hidden>Durdur</button></div>
- <p id="disclosure" class="notice"></p><div id="provider-strip" class="provider-strip"></div>
+ <p id="disclosure" class="notice"></p><div id="provider-strip" class="provider-strip" aria-label="Arama kaynakları"></div>
 </form>
-<aside class="panel radar"><div class="panelhead"><h2>Tarama günlüğü</h2><span id="scan-stats" class="notice"></span></div><div class="track"><div id="progress"></div></div><ol id="log" aria-live="polite"><li>Henüz tarama başlatılmadı.</li></ol>
+<aside class="panel radar" id="telemetry" data-state="idle">
+ <div class="panelhead"><h2>Tarama günlüğü</h2><span class="scan-badge" id="scan-state">Beklemede</span></div>
+ <div class="scope" aria-hidden="true">
+  <svg viewBox="0 0 300 146" preserveAspectRatio="xMidYMid meet" fill="none">
+   <defs><pattern id="scopegrid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M 15 0 H 0 V 15" stroke="#203242" stroke-width=".65"/></pattern><linearGradient id="scanpaint"><stop stop-color="#53e7cf" stop-opacity="0"/><stop offset=".8" stop-color="#53e7cf" stop-opacity=".18"/><stop offset="1" stop-color="#53e7cf" stop-opacity=".43"/></linearGradient><clipPath id="scopeclip"><rect width="300" height="146"/></clipPath></defs>
+   <rect width="300" height="146" fill="url(#scopegrid)"/>
+   <g stroke="#315368" stroke-width="1"><path d="M0 73H300 M150 0V146" opacity=".6"/><circle cx="150" cy="73" r="18"/><circle cx="150" cy="73" r="37"/><circle cx="150" cy="73" r="56"/><path d="M17 26V16h10 M273 16h10v10 M283 119v10h-10 M27 129H17v-10" stroke="#577588"/></g>
+   <g class="scope-wave" stroke="#53e7cf" stroke-width="1.4" opacity=".68"><path d="M21 85h38l9-7 9 14 11-23 14 16h24l12-8 12 8h18l9-24 12 39 13-15h24l9-7 11 7h31"/></g>
+   <g clip-path="url(#scopeclip)"><g class="scope-sweep"><rect x="-78" width="78" height="146" fill="url(#scanpaint)"/><path d="M0 0v146" stroke="#53e7cf" stroke-width="1"/></g></g>
+  </svg>
+ </div>
+ <div class="readout"><span id="scan-stats" class="notice"></span><span id="scan-percent" aria-hidden="true">00%</span></div>
+ <div class="track" role="progressbar" aria-label="Tarama ilerlemesi" aria-valuenow="0"><div id="progress"></div></div>
+ <ol id="log" aria-live="polite"><li>Henüz tarama başlatılmadı.</li></ol>
  <details><summary>Puanlama nasıl çalışıyor?</summary><p class="notice">Destek puan ekler, çelişki puan düşürür, bilinmeyen ipucu puan getirmez. Çelişki adayın silinmesine neden olmaz.</p></details>
 </aside>
 </div>
 <section class="results panel" id="results" hidden><div class="panelhead"><div><h2>Bulgular</h2><p id="result-count"></p></div><div class="tools"><button class="muted" id="export">Özeti kopyala</button><button class="muted" id="json">JSON indir</button></div></div><div id="out"></div>
  <div id="ai-box" hidden><button class="muted" id="ai" type="button">Gemini ile doğrulanabilir alıntılar</button><p class="notice">Yalnızca ekrandaki açık kaynak kesitleri gönderilir. Kişisel veya hassas veriler göndermeyin.</p><p id="ai-result" aria-live="polite"></p></div>
 </section>
+</div>
+</div>
 </main>
-<footer class="wrap"><a href="https://github.com/Vortexz-dev/Wolf_Tracer" target="_blank" rel="noreferrer">Kaynak kodu</a><span>Wolf_Tracer</span></footer>
+
 </body></html>
