@@ -18,6 +18,10 @@ export const PROVIDERS={
  rows:j=>(j.message?.items??[]).filter(x=>/^10\.\d{4,9}\/\S+$/i.test(x.DOI??'')).map(x=>({title:x.title?.[0],url:'https://doi.org/'+x.DOI,note:[x.publisher,x['container-title']?.[0],x.type].filter(Boolean).join(' · '),key:'doi:'+x.DOI.toLowerCase(),facts:[metric('Bibliyografik yayın tarihi',date(x.published))].filter(Boolean)}))},
  books:{name:'Open Library',modes:['source','time'],url:q=>'https://openlibrary.org/search.json?'+new URLSearchParams({q,limit:'6',fields:'title,key,first_publish_year,publisher'}),
  rows:j=>(j.docs??[]).filter(x=>/^\/works\/OL\d+W$/.test(x.key??'')).map(x=>({title:x.title,url:'https://openlibrary.org'+x.key,note:(x.publisher??[]).slice(0,3).join(' · '),key:'ol:'+x.key,facts:[metric('Katalogdaki ilk yayın yılı',x.first_publish_year)].filter(Boolean)}))},
+ archive:{name:'Internet Archive',modes:['time','source'],url:q=>'https://archive.org/advancedsearch.php?'+new URLSearchParams([['q','title:("' + q.replace(/["\\]/g,'') + '")'],['fl[]','identifier'],['fl[]','title'],['fl[]','date'],['fl[]','mediatype'],['rows','6'],['output','json']]),
+ rows:j=>(j.response?.docs??[]).filter(x=>/^[a-zA-Z0-9._-]+$/.test(x.identifier??'')).map(x=>({title:x.title,url:'https://archive.org/details/'+x.identifier,note:x.mediatype??'',key:'ia:'+x.identifier,facts:[metric('Arşiv katalog tarihi',x.date)].filter(Boolean)}))},
+ openverse:{name:'Openverse',modes:['place','source'],url:q=>'https://api.openverse.org/v1/images/?'+new URLSearchParams({q,page_size:'6'}),
+ rows:j=>(j.results??[]).map(x=>({title:x.title,url:x.foreign_landing_url,note:['Açık lisanslı görsel',x.provider].filter(Boolean).join(' · '),key:'ov:'+x.id,facts:[metric('Lisans',x.license)].filter(Boolean)}))},
  geo:{name:'Open-Meteo / GeoNames',modes:['place'],url:q=>'https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:'5',language:'tr',format:'json'}),
  rows:j=>(j.results??[]).filter(x=>Number.isSafeInteger(x.id)&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)).map(x=>({title:x.name,url:'https://www.geonames.org/'+x.id,note:[x.admin1,x.country].filter(Boolean).join(' · '),key:'geo:'+x.id,facts:[metric('Kamusal yer merkezi',x.latitude.toFixed(4)+', '+x.longitude.toFixed(4))].filter(Boolean)}))}
 };
@@ -26,7 +30,7 @@ export function selectedProviders(mode,depth){
  return depth==='deep'?entries:entries.filter(([k])=>!['en','books'].includes(k));
 }
 export function planScans(mode,depth,queries){
- return selectedProviders(mode,depth).flatMap(([id,p])=>queries.slice(0,depth==='deep'&&id!=='geo'?2:1).map(q=>({id,name:p.name,q,url:p.url(q)})));
+ return selectedProviders(mode,depth).flatMap(([id,p])=>queries.slice(0,depth==='deep'&&!['geo','openverse','archive'].includes(id)?2:1).map(q=>({id,name:p.name,q,url:p.url(q)})));
 }
 export async function requestScan(job,parent,fetcher=fetch){
  const signal=AbortSignal.any([parent,AbortSignal.timeout(9500)]);

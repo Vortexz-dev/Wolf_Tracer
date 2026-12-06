@@ -1,0 +1,5 @@
+name = "wolf-tracer-research"
+main = "worker.mjs"
+compatibility_date = "2026-12-06"
+[vars]
+ALLOWED_ORIGIN = "https://vortexz-dev.github.io"

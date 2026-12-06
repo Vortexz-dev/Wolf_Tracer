@@ -1,4 +1,4 @@
-# Wolf_Tracer R02
+# Wolf_Tracer R03
 
 Dört modlu, Türkçe açık kaynak araştırma terminali. **Person · Place · Time · Source**. Cyberpunk boot atlanabilir ve hareket azaltma ayarına uyar.
 
@@ -31,3 +31,17 @@ Node.js 22+ ile `node server.mjs` veya Windows’ta `Start-Wolf_Tracer.cmd`. Say
 ## Test ve kapsam
 
 `node --test tests/*.test.mjs`. [Yol haritası](docs/YOL-HARITASI.md): daha derin iş kuyruğu, kaynak planı ve izlenebilirlik. Bu sürümde 1 saatlik sunucu işi veya herkese açık AI servisi yok.
+
+## R03 · Araştırma masası
+
+Yeni tek ekran düzeni, özgün vektör amblem ve kısaltılmış açılış. Internet Archive katalog araması ve Openverse açık lisanslı görsel araması ana sayfadaki açık kaynak motoruna eklendi. Dış kaynaklar boş cevap, kota ve hata verebilir; hiçbir sağlayıcı bütün web’i indekslemez.
+
+### Gemini web araması ve YouTube
+
+Etkinleştirildiğinde **Gemini / Google Search**, yalnızca Place / Time / Source içindeki kamusal konu için kaynak bağlantıları döndürür. Sonuçlar Google’ın grounding kayıtlarına dayanır, tahmin edilen metin kaynak alıntısı olarak gösterilmez. **YouTube Data API** video kaynağı döndürür; Person modunda yalnızca kullanıcının açıkça girdiği tam kanal adı ayrı bir kontrolle sorgulanır. Instagram’ın profesyonel hesap API’si genel kişi araması değildir, bu projede üçüncü kişi sosyal profil tarayıcısı olarak kullanılmaz. İki Google entegrasyonunu etkinleştirmek için her servis kendi proje erişimi ve kotasına tabidir.
+
+- Yerelde `GEMINI_API_KEY`, `GEMINI_MODEL` ve isteğe bağlı `YOUTUBE_API_KEY` ortam değişkenleri. Sayfa yerel motoru otomatik algılar.
+- GitHub Pages’in yanında `worker.mjs` ve `wrangler.toml`, ayrı bir Cloudflare Worker’a dağıtım için hazırdır. Worker’da `ACCESS_TOKEN` (en az 32 rastgele karakter) ve API anahtarları **Secret**; `GEMINI_MODEL` ve `ALLOWED_ORIGIN` yapılandırma değişkenidir. Pages’te **Bağlantılar** bölümüne yalnızca Worker adresi ve Worker erişim parolası girilir; API anahtarı Worker’dan çıkmaz.
+- Worker dağıtılmadıysa veya anahtar yoksa Gemini/YouTube devreye girmez. Açık katalog araması bunlardan bağımsızdır. Herkese açık kota paylaşımı yapılmaz. Üretimde kotayı sağlayıcı ayarlarında ve Worker erişim katmanında ayrıca sınırlayın.
+
+Belgeler: [Gemini Search](https://aistudio.google.com/docs/google-search), [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/search/list), [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/).

@@ -1,4 +1,5 @@
 import {createServer} from 'node:http';
+import {dispatch} from './engine.mjs';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
@@ -15,7 +16,7 @@ export function verifiedQuotes(value,sources) {
  return verified;
 }
 const key=process.env.GEMINI_API_KEY?.trim(), model=process.env.GEMINI_MODEL?.trim();
-const files={'/':['index.html','text/html'],'/index.html':['index.html','text/html'],'/style.css':['style.css','text/css'],'/app.mjs':['app.mjs','text/javascript'],'/core.mjs':['core.mjs','text/javascript'],'/providers.mjs':['providers.mjs','text/javascript'],'/provenance.mjs':['provenance.mjs','text/javascript']};
+const files={'/':['index.html','text/html'],'/index.html':['index.html','text/html'],'/style.css':['style.css','text/css'],'/wolf.svg':['wolf.svg','image/svg+xml'],'/app.mjs':['app.mjs','text/javascript'],'/core.mjs':['core.mjs','text/javascript'],'/providers.mjs':['providers.mjs','text/javascript'],'/provenance.mjs':['provenance.mjs','text/javascript']};
 let lastAI=0;
 async function handle(req,res){
  const respond=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
@@ -24,6 +25,14 @@ async function handle(req,res){
  const path=new URL(req.url,'http://127.0.0.1').pathname;
  const enabled=Boolean(key&&model&&/^[a-zA-Z0-9_.-]{1,85}$/.test(model));
  if(req.method==='GET'&&path==='/api/status')return respond(200,{ai:enabled});
+ const dynamic=path.match(/^\/api\/(status|grounded|youtube|channel)$/)?.[1];
+ if(req.method==='POST'&&dynamic){
+  if(req.headers.origin!=='http://'+host||!req.headers['content-type']?.startsWith('application/json'))return respond(403,{error:'Yerel oturum gerekli.'});
+  let raw='';for await(const part of req){raw+=part;if(raw.length>4000)return respond(413,{error:'İstek çok büyük.'});}
+  let body;try{body=JSON.parse(raw||'{}');}catch{return respond(400,{error:'Geçersiz istek.'});}
+  const result=await dispatch(dynamic,body,process.env);
+  return respond(result.status,result.body);
+ }
  if(req.method==='POST'&&path==='/api/summary'){
   if(req.headers.origin!=='http://'+host||!req.headers['content-type']?.startsWith('application/json'))return respond(403,{error:'Yerel oturum gerekli.'});
   if(!enabled)return respond(503,{error:'Gemini anahtarı ve model adı sunucuda ayarlı değil.'});
@@ -45,7 +54,7 @@ async function handle(req,res){
   }catch{return respond(502,{error:'Gemini yanıtı alınamadı veya doğrulanabilir biçimde gelmedi.'});}
  }
  if(req.method!=='GET'||!Object.hasOwn(files,path))return respond(404,{error:'Sayfa bulunamadı.'});
- try{const [file,type]=files[path];const content=await readFile(new URL('./'+file,import.meta.url));res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://tr.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://commons.wikimedia.org https://api.crossref.org https://api.github.com https://openlibrary.org https://geocoding-api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});res.end(content);}
+ try{const [file,type]=files[path];const content=await readFile(new URL('./'+file,import.meta.url));res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://tr.wikipedia.org https://en.wikipedia.org https://www.wikidata.org https://commons.wikimedia.org https://api.crossref.org https://api.github.com https://openlibrary.org https://geocoding-api.open-meteo.com https://archive.org https://api.openverse.org; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});res.end(content);}
  catch{return respond(500,{error:'Dosya okunamadı.'});}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
