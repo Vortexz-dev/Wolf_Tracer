@@ -16,7 +16,7 @@ export function verifiedQuotes(value,sources) {
  return verified;
 }
 const key=process.env.GEMINI_API_KEY?.trim(), model=process.env.GEMINI_MODEL?.trim();
-const files={'/':['index.html','text/html'],'/index.html':['index.html','text/html'],'/style.css':['style.css','text/css'],'/wolf.svg':['wolf.svg','image/svg+xml'],'/app.mjs':['app.mjs','text/javascript'],'/terminal.mjs':['terminal.mjs','text/javascript'],'/ledger.mjs':['ledger.mjs','text/javascript'],'/core.mjs':['core.mjs','text/javascript'],'/providers.mjs':['providers.mjs','text/javascript'],'/provenance.mjs':['provenance.mjs','text/javascript']};
+const files={'/':['index.html','text/html'],'/index.html':['index.html','text/html'],'/style.css':['style.css','text/css'],'/wolf.svg':['wolf.svg','image/svg+xml'],'/app.mjs':['app.mjs','text/javascript'],'/terminal.mjs':['terminal.mjs','text/javascript'],'/ledger.mjs':['ledger.mjs','text/javascript'],'/places.mjs':['places.mjs','text/javascript'],'/core.mjs':['core.mjs','text/javascript'],'/providers.mjs':['providers.mjs','text/javascript'],'/provenance.mjs':['provenance.mjs','text/javascript']};
 let lastAI=0;
 async function handle(req,res){
  const respond=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};

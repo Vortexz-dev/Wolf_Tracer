@@ -124,3 +124,6 @@ summary+label{margin-top:12px}
 .evidence-desk h3{font-size:.79rem;color:var(--ice);margin:0 0 4px}
 .evidence-desk ul,.evidence-desk ol{padding-left:1.25rem;margin:.4rem 0;overflow-wrap:anywhere;color:var(--soft);font-size:.81rem}
 .evidence-desk li{padding:.15rem 0}
+.place-desk>.evidence-row{margin-block:.4rem}
+.place-desk>h3{margin:.1rem 0 .35rem}
+.place-desk summary{overflow-wrap:anywhere}

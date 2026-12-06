@@ -1,3 +1,4 @@
+import {placeJobs,publicPlaces} from './places.mjs';
 import {consolidate, doiOf, evidenceLedger, urlKey} from './ledger.mjs';
 import {MODES,DEMOS,STATES,criteria,score,queryPlan,safeUrl,compare} from "./core.mjs";
 import {selectedProviders,planScans,requestScan,runQueue} from './providers.mjs';
@@ -152,10 +153,11 @@ async function run(ev){
    const seed=safeUrl(data.ref);if(seed&&(m!=='source'||!doiOf(seed)))result.push({title:'Bilinen referans',url:seed,note:'Formdan geldi. İçeriği otomatik doğrulanmadı.',source:'Kullanıcının verdiği link',evidence:{}});
    const depth=$('depth').value, doi=m==='source'&&(doiOf(data.identifier)||doiOf(data.ref)||doiOf(data.name)), outbound=Object.fromEntries(Object.entries(data).filter(([,v])=>!/(?:https?:\/\/|www\.)|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+\d{1,3}\s*)?(?:\d[ .()-]*){10,}/i.test(v))), plan=queryPlan(m,m==='source'?{...outbound,author:''}:outbound,depth);
    const enabled=new Set([...$('provider-strip').querySelectorAll('input:checked')].map(x=>x.value));
-   const jobs=planScans(m,depth,plan,doi).filter(x=>enabled.has(x.id));
+   const remoteQuery=m==='place'?placeJobs(outbound,depth).queries[0]:plan[0];
+   const jobs=planScans(m,depth,plan,doi,outbound).filter(x=>enabled.has(x.id));
    const target=engine;
-   if(!doi&&target&&plan.length)for(const [id,name] of [['grounded','Gemini / Google Search'],['youtube','YouTube Data API']])
-    if(enabled.has(id)&&engineCap[id])jobs.push({id,name,q:plan[0],remote:true});
+   if(!doi&&target&&remoteQuery)for(const [id,name] of [['grounded','Gemini / Google Search'],['youtube','YouTube Data API']])
+    if(enabled.has(id)&&engineCap[id])jobs.push({id,name,q:remoteQuery,remote:true});
 
    snapshot.plan=jobs.map(({name,q,exact})=>({source:name,query:q,exact:Boolean(exact)}));
    if(doi)log(jobs.length?'Tam DOI doğrulaması · benzer başlık aranmadı.':'Tam DOI için Crossref’i seç.');
@@ -182,7 +184,8 @@ async function run(ev){
    if(output.aborted){snapshot.aborted=true;log('Tarama durduruldu. Önceden tamamlanan kaynaklar korunuyor.','warn');}
   }
   if(active!==aborter||m!==mode||demo!==example)return;
-  cards=consolidate(result).slice(0,72);
+  snapshot.places=m==='place'&&!demo?publicPlaces(result,data):[];
+  cards=consolidate(result).slice(0,96);
   aiRows=cards.filter(c=>c.provider&&c.note).slice(0,8);
   log(cards.length+' aday / kaynak kartı. Otomatik metin eşleşmeleri ön değerlendirmedir.');
   if(!snapshot.aborted)progress(100);renderResults();
@@ -190,9 +193,32 @@ async function run(ev){
 }
 $('form').addEventListener('submit',run);$('stop').onclick=()=>active?.abort();
 function metric(card){const s=score(rules,card.evidence);return 'PUAN '+(s.points>0?'+':'')+s.points+' · DESTEK '+s.plus+' / ÇELİŞKİ '+s.minus+' · KAPSAMA %'+s.coverage;}
+function renderPlaces(places){
+ const section=el('section',undefined,'evidence-desk place-desk');
+ section.append(el('h3','Konum adayları'),el('p','Katalog konumları. Ayrı katalog kayıtları aynı yere ait olabilir; metin izi konumu doğrulamaz.','notice'));
+ for(const [i,p] of places.entries()){
+  const d=el('details',undefined,'evidence-row');d.open=i<3;
+  d.append(el('summary',p.title+(p.coordinates[0].location?' · '+p.coordinates[0].location:'')));
+  const positions=el('ul',undefined,'fact-list');
+  for(const pos of p.coordinates){
+   const coordinates=pos.lat.toFixed(5)+', '+pos.lon.toFixed(5);
+   const li=el('li',pos.kind+' · '+coordinates+' · ');li.append(link(pos.source,pos.url),document.createTextNode(' · '),link('Haritada aç','https://www.openstreetmap.org/?mlat='+pos.lat+'&mlon='+pos.lon+'#map=13/'+pos.lat+'/'+pos.lon));positions.append(li);
+  }
+  d.append(positions);
+  if(p.divergent)d.append(el('p','Kayıt noktaları 2 km’den fazla ayrılıyor. Farklı merkez tarifleri olabilir.','notice'));
+  const evidence=el('ul',undefined,'fact-list');
+  for(const v of p.evidence){const item=el('li',(v.state==='conflict'?'Çelişki · ':'')+v.kind+' · '+(rules.find(x=>x.id===v.field)?.label??v.field)+': ');item.append(link(v.detail,v.url));evidence.append(item);}
+  if(p.evidence.length)d.append(evidence);
+  const missing=rules.filter(f=>f.id!=='ref'&&!p.evidence.some(v=>v.field===f.id)).map(f=>f.label);
+  if(missing.length)d.append(el('p','Bu kayıtta destek bulunmadı: '+missing.join(', '),'notice'));
+  section.append(d);
+ }
+ return section;
+}
 function renderResults(){
  $('results').hidden=false;
  const out=$('out');out.replaceChildren();$('result-count').textContent=cards.length+' kayıt';
+ if(snapshot.places?.length)out.append(renderPlaces(snapshot.places));
  if(snapshot.m==='person'&&!snapshot.demo&&snapshot.data.handle){out.append(handleLookup(snapshot.data.handle));}
  if(!cards.length){out.append(el('p','Karşılaştırılacak aday yok. İpucu değiştir veya bulduğun açık kaynağı elle ekleyip yeniden çalıştır.','notice'));}
  const ledger=evidenceLedger(cards);
@@ -271,7 +297,7 @@ $('export').onclick=async()=>{
 };
 $('json').onclick=()=>{
  const ledger=evidenceLedger(cards);
- const data={version:'R05',ledger,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
+ const data={version:'R06',ledger,places:snapshot.places,plan:snapshot.plan,mode:snapshot.m,example:snapshot.demo||null,scans:snapshot.scan,criteria:rules.map(({id,label,weight})=>({id,label,weight})),sources:cards.map(c=>({title:c.title,url:c.url,source:c.source,note:c.note,origin:c.origin,root:ledger.rows.find(r=>r.url===urlKey(c.url))?.root,receipts:c.receipts,facts:c.facts,score:score(rules,c.evidence),evidence:c.evidence}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');
  a.href=url;a.download='Wolf_Tracer-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
