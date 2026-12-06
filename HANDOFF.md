@@ -28,7 +28,7 @@ Wolf_Tracer, parçalı ipuçlarını kaynaklı ve karşılaştırılabilir adayl
 | [R09](https://github.com/Vortexz-dev/Wolf_Tracer/commit/a79b56ec) | Çevre taramasında indirilebilir JSON sorgu makbuzu. Başarılı, boş, hatalı ve gönderilmemiş sorgular ayrılır; aynı indeks ayrı teyit sayılmaz. |
 | [R10](https://github.com/Vortexz-dev/Wolf_Tracer/commit/dae91fc1) | İki seçilmiş kamusal merkez ve iki mesafenin kesişiminde, **hedef adı olmadan** tür bazlı yer araması. Her kartta iki mesafe ve harita kaydı; indirilebilir kanıt. 42 otomatik test geçti ve canlı Pages uçtan uca doğrulandı. |
 
-R10 canlı Ankara/İstanbul genellemesi veya açık işletme teyidi değildir: Forum İstanbul için 700 m, Kocatepe için 380 m ve yalnızca lokanta/fast food türüyle 20 indeks adayı görüldü. İki mesafe **kuş uçuşu** ve tek harita indeksinden. İşletmenin hâlâ aynı katta veya açık olduğunu göstermiyor. Canlı sonuç sayısı değişebilir; regresyon testi 20 sayısını sabitlememeli.
+R10, harita adaylarını bulur; işletmenin güncel durumunu doğrulamaz. Forum İstanbul için 700 m, Kocatepe için 380 m ve yalnızca lokanta/fast food türüyle 20 indeks adayı görüldü. İki mesafe **kuş uçuşu** ve tek harita indeksinden. İşletmenin hâlâ aynı katta veya açık olduğunu göstermiyor. Canlı sonuç sayısı değişebilir; regresyon testi 20 sayısını sabitlememeli.
 
 ## 3. Depo haritası ve çalıştırma
 
